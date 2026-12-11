@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shelf Talker Maker</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Product Sans", "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #202124;
+      background: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 3rem 2rem;
+      background: #ffffff;
+    }
+
+    main {
+      width: min(100%, 54rem);
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 1.75rem;
+      font-size: 2.5rem;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      text-align: center;
+    }
+
+    .g-blue { color: #4285f4; }
+    .g-red { color: #ea4335; }
+    .g-yellow { color: #fbbc05; }
+    .g-green { color: #34a853; }
+
+    .controls {
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 2.5rem;
+      padding: 1.75rem 2rem;
+      border: 1px solid #dfe1e5;
+      border-radius: 1.5rem;
+      background: #ffffff;
+      box-shadow: 0 1px 6px rgb(32 33 36 / 14%);
+    }
+
+    .controls::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 4px;
+      background: linear-gradient(90deg, #4285f4 0%, #4285f4 25%, #ea4335 25%, #ea4335 50%, #fbbc05 50%, #fbbc05 75%, #34a853 75%, #34a853 100%);
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.1rem 1.25rem;
+    }
+
+    label {
+      display: grid;
+      gap: 0.4rem;
+      color: #5f6368;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    input {
+      width: 100%;
+      min-height: 2.75rem;
+      padding: 0.55rem 1rem;
+      border: 1px solid #dfe1e5;
+      border-radius: 1.5rem;
+      background: #ffffff;
+      color: #202124;
+      font: inherit;
+      font-weight: 400;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:hover {
+      box-shadow: 0 1px 4px rgb(32 33 36 / 12%);
+    }
+
+    input:focus {
+      border-color: #4285f4;
+      box-shadow: 0 1px 6px rgb(66 133 244 / 24%);
+      outline: none;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 2px solid #4285f4;
+      outline-offset: 2px;
+    }
+
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    button {
+      min-height: 2.5rem;
+      padding: 0.55rem 1.35rem;
+      border: 1px solid transparent;
+      border-radius: 0.45rem;
+      background: #1a73e8;
+      color: #ffffff;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover {
+      background: #1765cc;
+      box-shadow: 0 1px 3px rgb(60 64 67 / 30%);
+    }
+
+    button.secondary {
+      border-color: #dadce0;
+      background: #f8f9fa;
+      color: #3c4043;
+    }
+
+    button.secondary:hover {
+      border-color: #dadce0;
+      background: #f1f3f4;
+      box-shadow: 0 1px 2px rgb(60 64 67 / 15%);
+    }
+
+    #cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 0.6cm;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex: 0 0 9cm;
+      flex-direction: column;
+      width: 9cm;
+      height: 5cm;
+      padding: 0.55cm 0.65cm;
+      overflow: hidden;
+      border: 1px solid #dfe1e5;
+      border-radius: 0.75rem;
+      background: #ffffff;
+      box-shadow: 0 2px 10px rgb(32 33 36 / 10%);
+      animation: card-wobble 4s ease-in-out infinite alternate;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 4px;
+      background: linear-gradient(90deg, #4285f4 0%, #4285f4 25%, #ea4335 25%, #ea4335 50%, #fbbc05 50%, #fbbc05 75%, #34a853 75%, #34a853 100%);
+      pointer-events: none;
+    }
+
+    .card:nth-child(even) {
+      animation-delay: -2s;
+    }
+
+    @keyframes card-wobble {
+      from {
+        background-color: #ffffff;
+        transform: rotate(-0.45deg);
+      }
+
+      to {
+        background-color: #f8f9fa;
+        transform: rotate(0.45deg);
+      }
+    }
+
+    .card-label {
+      margin-bottom: 0.15cm;
+      color: #4285f4;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      font-variant: small-caps;
+      text-transform: uppercase;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+      line-height: 1.15;
+    }
+
+    .card-author {
+      margin: 0.1cm 0 0;
+      color: #625a4f;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.8rem;
+      font-style: italic;
+    }
+
+    .card-reason {
+      margin: 0.25cm 0 0;
+      font-size: 0.75rem;
+      line-height: 1.25;
+    }
+
+    .card-picker {
+      margin: auto 0 0;
+      align-self: flex-end;
+      color: #625a4f;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.75rem;
+      font-style: italic;
+      text-align: right;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 1rem;
+      }
+
+      form {
+        grid-template-columns: 1fr;
+      }
+
+      #cards {
+        justify-content: center;
+      }
+    }
+
+    @media print {
+      @page {
+        margin: 1cm;
+      }
+
+      body {
+        padding: 0;
+        background: white;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      main {
+        width: auto;
+        margin: 0;
+      }
+
+      .controls,
+      h1 {
+        display: none !important;
+      }
+
+      #cards {
+        gap: 0.4cm;
+      }
+
+      .card {
+        flex: 0 0 9cm;
+        animation: none;
+        break-inside: avoid;
+        box-shadow: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1><span class="g-blue">S</span><span class="g-red">h</span><span class="g-yellow">e</span><span class="g-blue">l</span><span class="g-green">f</span> <span class="g-red">T</span><span class="g-blue">a</span><span class="g-yellow">l</span><span class="g-blue">k</span><span class="g-green">e</span><span class="g-red">r</span> <span class="g-blue">M</span><span class="g-red">a</span><span class="g-yellow">k</span><span class="g-blue">e</span><span class="g-green">r</span></h1>
+    <section class="controls" aria-label="Add a shelf talker">
+      <form id="card-form">
+        <label>
+          Book title
+          <input id="title" name="title" type="text" required>
+        </label>
+        <label>
+          Author
+          <input id="author" name="author" type="text">
+        </label>
+        <label>
+          Why we like it
+          <input id="reason" name="reason" type="text">
+        </label>
+        <label>
+          Whose pick it is
+          <input id="picker" name="picker" type="text">
+        </label>
+        <div class="actions">
+          <button type="submit">Add card</button>
+          <button id="print-button" class="secondary" type="button">Print these</button>
+        </div>
+      </form>
+    </section>
+    <section id="cards" aria-label="Shelf talker cards" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "shelf-talkers.md";
+    const form = document.querySelector("#card-form");
+    const cards = document.querySelector("#cards");
+    let savedCards = [];
+
+    function addTextElement(parent, tagName, className, text) {
+      const element = document.createElement(tagName);
+      element.className = className;
+      element.textContent = text;
+      parent.append(element);
+    }
+
+    function renderCard({ title, author, reason, picker }) {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.append(Object.assign(document.createElement("div"), {
+        className: "card-label",
+        textContent: "Staff Pick"
+      }));
+      addTextElement(card, "h2", "card-title", title);
+      if (author) addTextElement(card, "p", "card-author", `by ${author}`);
+      if (reason) addTextElement(card, "p", "card-reason", reason);
+      if (picker) addTextElement(card, "p", "card-picker", picker);
+      cards.append(card);
+    }
+
+    function toMarkdown(items) {
+      const sections = items.map(({ title, author, reason, picker }) => {
+        const lines = [`## ${title}`];
+        if (author) lines.push(`- Author: ${author}`);
+        if (reason) lines.push(`- Reason: ${reason}`);
+        if (picker) lines.push(`- Picker: ${picker}`);
+        return lines.join("\n");
+      });
+      return sections.length ? `# Shelf Talkers\n\n${sections.join("\n\n")}\n` : "";
+    }
+
+    function fromMarkdown(text) {
+      const items = [];
+      let current = null;
+      for (const rawLine of text.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (line.startsWith("## ")) {
+          if (current) items.push(current);
+          current = { title: line.slice(3).trim(), author: "", reason: "", picker: "" };
+        } else if (current && line.startsWith("- Author:")) {
+          current.author = line.slice(9).trim();
+        } else if (current && line.startsWith("- Reason:")) {
+          current.reason = line.slice(9).trim();
+        } else if (current && line.startsWith("- Picker:")) {
+          current.picker = line.slice(9).trim();
+        }
+      }
+      if (current && current.title) items.push(current);
+      return items;
+    }
+
+    function persistCards() {
+      try {
+        localStorage.setItem(STORAGE_KEY, toMarkdown(savedCards));
+      } catch {
+        // Ignore storage quota/privacy mode errors
+      }
+    }
+
+    function loadStoredCards() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        savedCards = fromMarkdown(raw);
+        savedCards.forEach(renderCard);
+      } catch {
+        // Ignore storage read errors
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const titleInput = document.querySelector("#title");
+      const title = titleInput.value.trim();
+      if (!title) {
+        titleInput.setCustomValidity("Please enter a book title.");
+        titleInput.reportValidity();
+        titleInput.addEventListener("input", () => titleInput.setCustomValidity(""), { once: true });
+        return;
+      }
+
+      const entry = {
+        title,
+        author: document.querySelector("#author").value.trim(),
+        reason: document.querySelector("#reason").value.trim(),
+        picker: document.querySelector("#picker").value.trim()
+      };
+
+      savedCards.push(entry);
+      renderCard(entry);
+      persistCards();
+      form.reset();
+      titleInput.focus();
+    });
+
+    document.querySelector("#print-button").addEventListener("click", () => window.print());
+
+    loadStoredCards();
+  </script>
+</body>
+</html>
